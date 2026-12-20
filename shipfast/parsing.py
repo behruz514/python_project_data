@@ -128,10 +128,35 @@ def parse_date(value) -> dt.date | None:
 
 
 def parse_weight(value) -> float | None:
-    """T3. '1.5', '1,5', '2.25 kg', '1500g' -> kilograms rounded to 3 decimals. None if empty."""
-    raise NotImplementedError
+    if value is None:
+        return None
 
+    text = str(value).strip().lower()
+    text = text.replace(",", ".")
+
+    if not text:
+        return None
+
+    if text.endswith("kg"):
+        text = text[:-2].strip()
+        return round(float(text), 3)
+
+    if text.endswith("g"):
+        text = text[:-1].strip()
+        return round(float(text) / 1000, 3)
+
+    return round(float(text), 3)
 
 def normalize_phone(value) -> str | None:
-    """T3. Any Uzbek phone spelling -> '+998XXXXXXXXX', or None if it isn't a valid Uzbek number."""
-    raise NotImplementedError
+    if value is None:
+        return None
+
+    digits = re.sub(r"\D", "", str(value))
+
+    if len(digits) == 9:
+        return "+998" + digits
+
+    if len(digits) == 12 and digits.startswith("998"):
+        return "+" + digits
+
+    return None
