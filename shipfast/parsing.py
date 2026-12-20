@@ -160,3 +160,8 @@ def normalize_phone(value) -> str | None:
         return "+" + digits
 
     return None
+
+
+    if len(digits) == 10 and digits.startswith("8"):
+        return "+998" + digits[1:]
+   
