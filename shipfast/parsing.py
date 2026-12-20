@@ -56,13 +56,75 @@ def parse_amount(value) -> Decimal | None:
 
 
 def parse_datetime(value) -> dt.datetime | None:
-    """T2. Any supported timestamp -> NAIVE datetime in Tashkent local time (UTC+5). None if empty."""
-    raise NotImplementedError
+    if value is None:
+        return None
+
+    text = str(value).strip()
+
+    if not text:
+        return None
+
+    tashkent = dt.timezone(dt.timedelta(hours=5))
+
+    if re.fullmatch(r"[0-9]{9,11}", text):
+        return dt.datetime.fromtimestamp(
+            int(text), tz=tashkent
+        ).replace(tzinfo=None)
+
+    if re.fullmatch(
+        r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}"
+        r"(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})?",
+        text
+    ):
+        result = dt.datetime.fromisoformat(
+            text.replace("Z", "+00:00")
+        )
+
+        if result.tzinfo is not None:
+            result = result.astimezone(tashkent)
+
+        return result.replace(tzinfo=None)
+
+    formats = [
+        "%d.%m.%Y %H:%M",
+        "%d.%m.%Y %H:%M:%S",
+        "%m/%d/%Y %H:%M",
+        "%m/%d/%Y %H:%M:%S"
+    ]
+
+    for fmt in formats:
+        try:
+            return dt.datetime.strptime(text, fmt)
+        except ValueError:
+            continue
+
+    raise ValueError("Invalid datetime")
 
 
 def parse_date(value) -> dt.date | None:
-    """T2. YYYY-MM-DD, DD.MM.YYYY or MM/DD/YYYY -> date. None if empty."""
-    raise NotImplementedError
+    if value is None:
+        return None
+
+    text = str(value).strip()
+
+    if not text:
+        return None
+
+    formats = [
+        "%Y-%m-%d",
+        "%d.%m.%Y",
+        "%m/%d/%Y"
+    ]
+
+    for fmt in formats:
+        try:
+            return dt.datetime.strptime(text, fmt).date()
+        except ValueError:
+            continue
+
+    raise ValueError("Invalid date")
+
+
 
 
 def parse_weight(value) -> float | None:
